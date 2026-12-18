@@ -1,0 +1,7 @@
+/config/config.php
+/vendor/
+/storage/locks/*
+/storage/tmp/*
+!/storage/locks/.gitkeep
+!/storage/tmp/.gitkeep
+*.log

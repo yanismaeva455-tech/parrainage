@@ -1,0 +1,21 @@
+<?php
+declare(strict_types=1);
+$root=dirname(__DIR__);$checks=[];
+$checks['routes publiques']=is_file($root.'/public/index.php')&&is_file($root.'/public/inscription.php')&&is_file($root.'/public/confirmation.php');
+$checks['portail admin dédié']=is_file($root.'/public/admin/login.php')&&is_file($root.'/public/admin/dashboard.php')&&is_file($root.'/public/admin/binomes.php');
+$checks['activation importés']=is_file($root.'/public/activation.php')&&is_file($root.'/public/admin/activations.php')&&is_file($root.'/public/organisateur/activations.php');
+$checks['portail étudiant connecté']=is_file($root.'/public/connexion.php')&&is_file($root.'/public/mon-parrainage.php');
+$checks['portail organisateur dédié']=is_file($root.'/public/organisateur/login.php')&&is_file($root.'/public/organisateur/dashboard.php')&&is_file($root.'/public/organisateur/binomes.php');
+$schema=file_get_contents($root.'/database/schema.sql');
+foreach(['annees_academiques','filieres','centres_interet','etudiants','etudiant_centres_interet','administrateurs','parrainages','journal_evenements','tentatives_limitation','parametres_systeme'] as $table)$checks['schéma : '.$table]=preg_match('/CREATE TABLE\\s+'.$table.'\\s*\\(/i',$schema)===1;
+$checks['base de données parrainage']=str_contains($schema,'CREATE DATABASE IF NOT EXISTS parrainage');
+$checks['suppression de la contrainte âge']=!str_contains($schema,'age TINYINT')&&!str_contains($schema,'CHECK(age');
+$checks['intérêts normalisés']=str_contains($schema,'etudiant_centres_interet')&&str_contains($schema,'centres_interet');
+$checks['activation importée']=str_contains($schema,"'a_verifier'")&&str_contains($schema,'code_activation_hash');
+$checks['trigger insertion parrainage']=str_contains($schema,'trg_parrainage_bi');
+$checks['trigger modification parrainage']=str_contains($schema,'trg_parrainage_bu');
+$checks['cohérence du repli inter-filières']=str_contains($schema,'NEW.est_repli<>1');
+$guard=file_get_contents($root.'/app/Shared/Kernel/AuthGuard.php');$checks['contrôle de rôle serveur']=str_contains($guard,'403');$checks['contrôle de filière serveur']=str_contains($guard,'id_filiere');
+$publicFiles=array_merge(glob($root.'/public/*.php')?:[]);$publicHasCrossLink=false;foreach($publicFiles as $file){$body=file_get_contents($file);if(preg_match('~href=["\'][^"\']*(admin|organisateur)/~i',$body))$publicHasCrossLink=true;}$checks['aucun lien public vers les espaces de gestion']=!$publicHasCrossLink;
+$matching=file_get_contents($root.'/app/Mentoring/MatchingService.php');$checks['attribution Jaccard']=str_contains($matching,'jaccard');$checks['attribution incrémentale']=str_contains($matching,'id_filleul');$checks['verrou de concurrence']=str_contains($matching,'GET_LOCK');
+$failed=false;foreach($checks as $name=>$ok){echo ($ok?'[OK] ':'[FAIL] ').$name.PHP_EOL;if(!$ok)$failed=true;}exit($failed?1:0);

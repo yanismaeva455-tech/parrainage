@@ -1,0 +1,28 @@
+[OK] routes publiques
+[OK] portail admin dédié
+[OK] activation importés
+[OK] portail étudiant connecté
+[OK] portail organisateur dédié
+[OK] schéma : annees_academiques
+[OK] schéma : filieres
+[OK] schéma : centres_interet
+[OK] schéma : etudiants
+[OK] schéma : etudiant_centres_interet
+[OK] schéma : administrateurs
+[OK] schéma : parrainages
+[OK] schéma : journal_evenements
+[OK] schéma : tentatives_limitation
+[OK] schéma : parametres_systeme
+[OK] base de données parrainage
+[OK] suppression de la contrainte âge
+[OK] intérêts normalisés
+[OK] activation importée
+[OK] trigger insertion parrainage
+[OK] trigger modification parrainage
+[OK] cohérence du repli inter-filières
+[OK] contrôle de rôle serveur
+[OK] contrôle de filière serveur
+[OK] aucun lien public vers les espaces de gestion
+[OK] attribution Jaccard
+[OK] attribution incrémentale
+[OK] verrou de concurrence
